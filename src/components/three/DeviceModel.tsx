@@ -1,5 +1,6 @@
 import { useMemo, useState, useRef, useEffect, memo } from 'react'
 import { ThreeEvent, useFrame } from '@react-three/fiber'
+import gsap from 'gsap'
 import { Database } from '../../types/database.types'
 import { useAppDispatch, useAppSelector } from '../../store/hooks'
 import { setSelectedAsset, setContextMenu } from '../../store/slices/appSlice'
@@ -82,6 +83,21 @@ export const DeviceModel = memo(({ data, width, height, depth: cabinetDepth, y, 
     state.app.selectedAsset?.type === 'device' && state.app.selectedAsset.data.id === data.id
   )
   const [hovered, setHover] = useState(false)
+  const groupRef = useRef<THREE.Group>(null)
+
+  useEffect(() => {
+    if (isSelected && groupRef.current) {
+        gsap.to(groupRef.current.scale, {
+            x: 1.05,
+            y: 1.05,
+            z: 1.05,
+            duration: 0.1,
+            yoyo: true,
+            repeat: 1,
+            ease: "power2.inOut"
+        })
+    }
+  }, [isSelected])
   
   // Device physical dimensions
   const deviceDepth = 0.7 // 70cm deep (standard server)
@@ -105,6 +121,7 @@ export const DeviceModel = memo(({ data, width, height, depth: cabinetDepth, y, 
   }, [data.status])
 
   const handleContextMenu = (e: ThreeEvent<MouseEvent>) => {
+    if (!cabinetOpen) return
     console.log('[DeviceModel] Context Menu Triggered', data.name)
     e.stopPropagation()
     e.nativeEvent?.preventDefault?.()
@@ -118,6 +135,7 @@ export const DeviceModel = memo(({ data, width, height, depth: cabinetDepth, y, 
   }
 
   const handleClick = (e: ThreeEvent<MouseEvent>) => {
+      if (!cabinetOpen) return
       e.stopPropagation()
       dispatch(setSelectedAsset({ type: 'device', data }))
   }
@@ -301,10 +319,11 @@ export const DeviceModel = memo(({ data, width, height, depth: cabinetDepth, y, 
 
   return (
     <group 
+      ref={groupRef}
       position={[0, y, z]} 
       onClick={handleClick}
       onContextMenu={handleContextMenu}
-      onPointerOver={() => setHover(true)}
+      onPointerOver={() => cabinetOpen && setHover(true)}
       onPointerOut={() => setHover(false)}
       visible={cabinetOpen}
       userData={{ type: 'device', data }}

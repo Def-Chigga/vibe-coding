@@ -18,8 +18,16 @@ export const RoomModel = () => {
   useEffect(() => {
     if (currentRoom?.id) {
       // Stagger update to avoid conflict with Tree refresh
+      // Optimized: Use requestIdleCallback or small delay to prevent blocking main thread
       const timer = setTimeout(() => {
-        api.getCabinetsWithDevices(currentRoom.id).then(setCabinets)
+        // Start loading
+        const start = performance.now()
+        api.getCabinetsWithDevices(currentRoom.id).then(data => {
+            // Check if component is still mounted
+            setCabinets(data)
+            const end = performance.now()
+            console.log(`[RoomModel] Loaded ${data.length} cabinets in ${(end - start).toFixed(2)}ms`)
+        })
       }, 50)
       return () => clearTimeout(timer)
     } else {

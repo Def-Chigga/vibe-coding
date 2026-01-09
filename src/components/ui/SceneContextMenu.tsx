@@ -17,24 +17,30 @@ export const SceneContextMenu = () => {
     const [pos, setPos] = useState<{ left: number; top: number }>({ left: 0, top: 0 })
     const [isPositioned, setIsPositioned] = useState(false)
 
+    const [processing, setProcessing] = useState(false)
+
     const handleAcknowledge = () => {
         if (!activeAlarm) return
         modal.confirm({
             title: '确认告警?',
             icon: <ExclamationCircleOutlined />,
-            content: '确认后该告警将被标记为已处理',
+            content: processing ? '正在处理...' : '确认后该告警将被标记为已处理',
             okText: '确认',
             cancelText: '取消',
+            okButtonProps: { loading: processing },
             rootClassName: 'tech-modal',
             onOk: async () => {
+                setProcessing(true)
                 try {
                     await api.updateAlarm(activeAlarm.id, { status: 'resolved' })
                     message.success('告警已确认')
                     dispatch(setActiveAlarms(activeAlarms.filter(a => a.id !== activeAlarm.id)))
                     dispatch(setSimulation({ active: false, speed: 1, intensity: 1 }))
                     dispatch(closeContextMenu())
-                } catch {
-                    message.error('操作失败')
+                } catch (e) {
+                    message.error(e instanceof Error ? e.message : '操作失败')
+                } finally {
+                    setProcessing(false)
                 }
             }
         })
@@ -51,11 +57,11 @@ export const SceneContextMenu = () => {
         }
         
         if (visible) {
-             // Add listener with delay to avoid immediate close from the triggering click
-             setTimeout(() => {
-                 document.addEventListener('click', handleClick)
-                 document.addEventListener('contextmenu', handleClick)
-             }, 0)
+          // Add listener with delay to avoid immediate close from the triggering click
+          setTimeout(() => {
+            document.addEventListener('click', handleClick)
+            document.addEventListener('contextmenu', handleClick)
+          }, 0)
         }
         return () => {
             document.removeEventListener('click', handleClick)
@@ -151,9 +157,11 @@ export const SceneContextMenu = () => {
         modal.confirm({
             title: '确认删除?',
             icon: <ExclamationCircleOutlined />,
-            content: `确定要删除这个${type === 'cabinet' ? '机柜' : '设备'}吗?`,
+            content: processing ? '正在删除...' : `确定要删除这个${type === 'cabinet' ? '机柜' : '设备'}吗?`,
             rootClassName: 'tech-modal',
+            okButtonProps: { loading: processing },
             onOk: async () => {
+                setProcessing(true)
                 try {
                     if (type === 'cabinet') await api.deleteCabinet(data!.id)
                     else if (type === 'device') await api.deleteDevice(data!.id)
@@ -161,8 +169,10 @@ export const SceneContextMenu = () => {
                     message.success('删除成功')
                     dispatch(triggerSceneRefresh())
                     dispatch(closeContextMenu())
-                } catch {
-                    message.error('删除失败')
+                } catch (e) {
+                    message.error(e instanceof Error ? e.message : '删除失败')
+                } finally {
+                    setProcessing(false)
                 }
             }
         })

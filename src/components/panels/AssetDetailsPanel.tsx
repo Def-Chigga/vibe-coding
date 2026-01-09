@@ -13,15 +13,6 @@ type Device = Database['public']['Tables']['devices']['Row']
 
 export const AssetDetailsPanel = () => {
   const selectedAsset = useAppSelector(state => state.app.selectedAsset)
-  const [loading, setLoading] = useState(false)
-
-  useEffect(() => {
-    if (selectedAsset) {
-      setLoading(true)
-      const timer = setTimeout(() => setLoading(false), 300) // Simulate transition
-      return () => clearTimeout(timer)
-    }
-  }, [selectedAsset])
 
   if (!selectedAsset) {
     return (
@@ -81,13 +72,9 @@ export const AssetDetailsPanel = () => {
 
   return (
     <div className="relative h-full">
-        {loading ? (
-            <div className="flex justify-center p-8"><Spin /></div>
-        ) : (
-            <div className="text-gray-300 detail-descriptions">
-                {renderContent()}
-            </div>
-        )}
+        <div className="text-gray-300 detail-descriptions">
+            {renderContent()}
+        </div>
     </div>
   )
 }

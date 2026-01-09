@@ -17,12 +17,18 @@ interface AssetDetailsContentProps {
 export const AssetDetailsContent = ({ type, data }: AssetDetailsContentProps) => {
     const [loading, setLoading] = useState(false)
     const [relatedName, setRelatedName] = useState<string>('-')
+    const currentRoom = useAppSelector(state => state.app.currentRoom)
     
     useAppSelector(state => state.app.activeAlarms)
 
     useEffect(() => {
         const fetchRelated = async () => {
             if (type === 'cabinet' && data.room_id) {
+                if (currentRoom && currentRoom.id === data.room_id) {
+                    setRelatedName(currentRoom.name)
+                    return
+                }
+
                 setLoading(true)
                 try {
                     const room = await api.getRoomById(data.room_id)
@@ -49,7 +55,7 @@ export const AssetDetailsContent = ({ type, data }: AssetDetailsContentProps) =>
         }
 
         fetchRelated()
-    }, [type, data])
+    }, [type, data, currentRoom])
 
     const renderContent = () => {
         if (type === 'cabinet') {

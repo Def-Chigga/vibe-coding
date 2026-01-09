@@ -60,8 +60,8 @@ body {
 }
 
 .ant-tree .ant-tree-node-content-wrapper.ant-tree-node-selected {
-  background-color: #1677ff !important;
-  color: white !important;
+  background-color: #1663cf !important;
+  color: #fefefe !important;
   font-weight: bold;
   box-shadow: 0 0 10px rgba(22, 119, 255, 0.5);
 }

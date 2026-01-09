@@ -2,7 +2,7 @@ import { useThree } from '@react-three/fiber'
 import { useAppSelector } from '../../store/hooks'
 import { Vector3 } from 'three'
 import gsap from 'gsap'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Database } from '../../types/database.types'
 import { api } from '../../services/api'
 
@@ -13,6 +13,8 @@ export const CameraRig = () => {
   const selectedAsset = useAppSelector(state => state.app.selectedAsset)
   const currentRoom = useAppSelector(state => state.app.currentRoom)
   const focusTrigger = useAppSelector(state => state.app.focusTrigger)
+  const cameraResetTrigger = useAppSelector(state => state.app.cameraResetTrigger)
+  const lastResetTrigger = useRef(0)
 
   useEffect(() => {
     const animateCamera = (position: Vector3, target: Vector3) => {
@@ -36,6 +38,16 @@ export const CameraRig = () => {
             ease: 'power3.inOut'
           })
       }
+    }
+
+    // Reset Camera Trigger
+    if (cameraResetTrigger > lastResetTrigger.current) {
+         lastResetTrigger.current = cameraResetTrigger
+         console.log('[CameraRig] Resetting camera view')
+         if (currentRoom) {
+             animateCamera(new Vector3(0, 10, 10), new Vector3(0, 0, 0))
+         }
+         return
     }
 
     if (!selectedAsset) {
@@ -88,7 +100,7 @@ export const CameraRig = () => {
       run()
     }
 
-  }, [selectedAsset, currentRoom, camera, controls, focusTrigger])
+  }, [selectedAsset, currentRoom, camera, controls, focusTrigger, cameraResetTrigger])
 
   return null
 }

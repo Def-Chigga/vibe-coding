@@ -49,6 +49,18 @@ export const CabinetModal = ({ open, mode, initialValues, roomId, onCancel, onSu
   const [roomLength, setRoomLength] = useState<number>(0)
   const [roomWidth, setRoomWidth] = useState<number>(0)
 
+  const loadRoomLengthAndWidth = async (roomId: string) => { 
+    api.getRoomById(roomId).then((room) => {
+      setRoomLength(room.length)
+      setRoomWidth(room.width)
+    })
+  }
+  useEffect(() => {
+    if (roomId) {
+      loadRoomLengthAndWidth(roomId)
+    }
+  }, [roomId])
+
   useEffect(() => {
     if (open) {
       if (mode === 'edit' && initialValues) {
@@ -56,6 +68,9 @@ export const CabinetModal = ({ open, mode, initialValues, roomId, onCancel, onSu
             ...initialValues,
             usage_date: initialValues.usage_date ? dayjs(initialValues.usage_date) : null
         })
+        if(initialValues.room_id) {
+          loadRoomLengthAndWidth(initialValues.room_id)
+        }
       } else {
         form.resetFields()
         if (roomId) {
@@ -64,15 +79,6 @@ export const CabinetModal = ({ open, mode, initialValues, roomId, onCancel, onSu
       }
     }
   }, [open, mode, initialValues, roomId, form])
-
-  useEffect(() => {
-    if (roomId) {
-      api.getRoomById(roomId).then((room) => {
-        setRoomLength(room.length)
-        setRoomWidth(room.width)
-      })
-    }
-  }, [roomId])
 
   const handleSubmit = async () => {
     try {
@@ -90,7 +96,8 @@ export const CabinetModal = ({ open, mode, initialValues, roomId, onCancel, onSu
       const duplicate = cabinetsInRoom.find(
         (c: Cabinet) =>
           c.position_x === position_x &&
-          c.position_y === position_y
+          c.position_y === position_y &&
+          c.id !== formattedValues.id
       )
       if (duplicate) {
         message.error('该机房内已存在相同坐标的机柜，请调整位置')

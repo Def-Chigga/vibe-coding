@@ -3,7 +3,7 @@ import { Modal, Form, Input, InputNumber, message, Select, TreeSelect } from 'an
 import { useEffect, useState } from 'react'
 import { api } from '../../services/api'
 import { Database } from '../../types/database.types'
-import { DEVICE_TYPES, DEVICE_STATUSES } from '../../constants/dictionaries'
+import { DEVICE_TYPES } from '../../constants/dictionaries'
 
 type Device = Database['public']['Tables']['devices']['Row']
 
@@ -52,12 +52,15 @@ export const DeviceModal = ({ open, mode, initialValues, cabinetId, onCancel, on
     }
   }, [open])
 
-   const [cabinetUHeight, setCabinetUHeight] = useState<number>(0)
+  
+  const [cabinetUHeight, setCabinetUHeight] = useState<number>(0)
+  const loadCabinetHeight = async (cabinetId) => {
+    const cabinet = await api.getCabinetById(cabinetId)
+    setCabinetUHeight(cabinet.u_height)
+  }
   useEffect(() => {
     if (cabinetId) {
-      api.getCabinetById(cabinetId).then((cabinet) => {
-        setCabinetUHeight(cabinet.u_height)
-      })
+      loadCabinetHeight(cabinetId)
     }
   }, [cabinetId])
 
@@ -66,14 +69,17 @@ export const DeviceModal = ({ open, mode, initialValues, cabinetId, onCancel, on
       if (mode === 'edit' && initialValues) {
         // Transform data for form
         const formData = {
-             ...initialValues,
-             status: initialValues.status || 'normal'
-         }
-         form.setFieldsValue(formData)
+          ...initialValues,
+          status: initialValues.status || 'normal'
+        }
+        form.setFieldsValue(formData)
+        if(initialValues.cabinet_id) {
+          loadCabinetHeight(initialValues.cabinet_id)
+        }
       } else {
         form.resetFields()
         if (cabinetId) {
-            form.setFieldValue('cabinet_id', cabinetId)
+          form.setFieldValue('cabinet_id', cabinetId)
         }
         form.setFieldValue('status', 'normal')
       }
@@ -153,9 +159,7 @@ export const DeviceModal = ({ open, mode, initialValues, cabinetId, onCancel, on
               <Input placeholder="请输入设备名称" />
             </Form.Item>
         </div>
-        <Form.Item name="sort_order" label="排序" initialValue={0}>
-          <InputNumber className="w-full" placeholder="请输入排序号" />
-        </Form.Item>
+        
         <div className="grid grid-cols-2 gap-4">
             <Form.Item name="type" label="设备类型" rules={[{ required: true }]}>
               <Select placeholder="请选择设备类型">
@@ -164,21 +168,18 @@ export const DeviceModal = ({ open, mode, initialValues, cabinetId, onCancel, on
                 ))}
               </Select>
             </Form.Item>
-            <Form.Item name="status" label="状态" initialValue="normal">
-              <Select>
-                {Object.entries(DEVICE_STATUSES).map(([value, label]) => (
-                    <Select.Option key={value} value={value}>{label}</Select.Option>
-                ))}
-              </Select>
+            <Form.Item name="sort_order" label="排序" initialValue={0}>
+              <InputNumber className="w-full" placeholder="请输入排序号" />
             </Form.Item>
         </div>
         <div className="flex gap-4">
-            <Form.Item name="u_start" label="起始U位" rules={[{ required: true }]} className="flex-1">
+            <Form.Item name="u_start" label="起始U位" initialValue={1} rules={[{ required: true }]} className="flex-1">
               <InputNumber min={1} max={cabinetUHeight - 1} className="w-full" placeholder="起始U位" />
             </Form.Item>
             <Form.Item 
                 name="u_end" 
                 label="结束U位" 
+                initialValue={2}
                 dependencies={['u_start', 'cabinet_id']}
                 rules={[
                     { required: true },
@@ -187,21 +188,25 @@ export const DeviceModal = ({ open, mode, initialValues, cabinetId, onCancel, on
                           const uStart = getFieldValue('u_start');
                           if (!value || !uStart) return Promise.resolve();
 
-                          if(uStart > value) {
+                          if(uStart >= value) {
                             return Promise.reject(new Error('结束U位必须大于起始U位'));
                           }
                           
-                          const gap = value - uStart;
-                          if (gap <= 2) {
-                              return Promise.resolve();
+                          if (value >= cabinetUHeight) {
+                              return Promise.reject(new Error('结束U位不能超过机柜U位高度'));
                           }
-                          return Promise.reject(new Error('起始U与结束U的间距最大为2'));
+                          
+                          const gap = value - uStart;
+                          if (gap > 2) {
+                            return Promise.reject(new Error('起始U与结束U的间距最大为2'));
+                          }
+                          return Promise.resolve();
                         },
                     }),
                 ]} 
                 className="flex-1"
             >
-              <InputNumber min={1} max={cabinetUHeight} className="w-full" placeholder="结束U位" />
+              <InputNumber min={2} max={cabinetUHeight} className="w-full" placeholder="结束U位" />
             </Form.Item>
         </div>
         <Form.Item name="manufacturer" label="厂商">

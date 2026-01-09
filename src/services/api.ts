@@ -12,6 +12,16 @@ type TableUpdate<T extends keyof Database['public']['Tables']> = Database['publi
 
 let getFullTreePromise: Promise<any> | null = null;
 
+// Timeout Helper
+const withTimeout = <T>(promise: PromiseLike<T>, timeoutMs: number = 30000): Promise<T> => {
+    return Promise.race([
+        promise as Promise<T>,
+        new Promise<T>((_, reject) => 
+            setTimeout(() => reject(new Error(`Operation timed out after ${timeoutMs}ms`)), timeoutMs)
+        )
+    ])
+}
+
 export const api = {
   // Fetch Full Tree for Cache
   getFullTree: async () => {
@@ -56,17 +66,17 @@ export const api = {
     return data as Station[]
   },
   createStation: async (station: TableInsert<'stations'>) => {
-    const { data, error } = await supabase.from('stations').insert(station as any).select().single()
+    const { data, error } = await withTimeout(supabase.from('stations').insert(station as any).select().single())
     if (error) throw error
     return data as Station
   },
   updateStation: async (id: string, station: TableUpdate<'stations'>) => {
-    const { data, error } = await (supabase as any).from('stations').update(station).eq('id', id).select().single()
+    const { data, error } = await withTimeout<any>((supabase.from('stations') as any).update(station).eq('id', id).select().single())
     if (error) throw error
     return data as Station
   },
   deleteStation: async (id: string) => {
-    const { error } = await supabase.from('stations').delete().eq('id', id)
+    const { error } = await withTimeout(supabase.from('stations').delete().eq('id', id))
     if (error) throw error
   },
 
@@ -91,17 +101,17 @@ export const api = {
     return data as Room[]
   },
   createRoom: async (room: TableInsert<'rooms'>) => {
-    const { data, error } = await supabase.from('rooms').insert(room as any).select().single()
+    const { data, error } = await withTimeout(supabase.from('rooms').insert(room as any).select().single())
     if (error) throw error
     return data as Room
   },
   updateRoom: async (id: string, room: TableUpdate<'rooms'>) => {
-    const { data, error } = await (supabase as any).from('rooms').update(room).eq('id', id).select().single()
+    const { data, error } = await withTimeout<any>((supabase.from('rooms') as any).update(room).eq('id', id).select().single())
     if (error) throw error
     return data as Room
   },
   deleteRoom: async (id: string) => {
-    const { error } = await supabase.from('rooms').delete().eq('id', id)
+    const { error } = await withTimeout(supabase.from('rooms').delete().eq('id', id))
     if (error) throw error
   },
 
@@ -136,17 +146,17 @@ export const api = {
     return data as (Cabinet & { devices: Device[] })[]
   },
   createCabinet: async (cabinet: TableInsert<'cabinets'>) => {
-    const { data, error } = await supabase.from('cabinets').insert(cabinet as any).select().single()
+    const { data, error } = await withTimeout(supabase.from('cabinets').insert(cabinet as any).select().single())
     if (error) throw error
     return data as Cabinet
   },
   updateCabinet: async (id: string, cabinet: TableUpdate<'cabinets'>) => {
-    const { data, error } = await (supabase as any).from('cabinets').update(cabinet).eq('id', id).select().single()
+    const { data, error } = await withTimeout<any>((supabase.from('cabinets') as any).update(cabinet).eq('id', id).select().single())
     if (error) throw error
     return data as Cabinet
   },
   deleteCabinet: async (id: string) => {
-    const { error } = await supabase.from('cabinets').delete().eq('id', id)
+    const { error } = await withTimeout(supabase.from('cabinets').delete().eq('id', id))
     if (error) throw error
   },
 
@@ -185,17 +195,17 @@ export const api = {
     return (data as any[]).map(d => d.id)
   },
   createDevice: async (device: TableInsert<'devices'>) => {
-    const { data, error } = await supabase.from('devices').insert(device as any).select().single()
+    const { data, error } = await withTimeout(supabase.from('devices').insert(device as any).select().single())
     if (error) throw error
     return data as Device
   },
   updateDevice: async (id: string, device: TableUpdate<'devices'>) => {
-    const { data, error } = await (supabase as any).from('devices').update(device).eq('id', id).select().single()
+    const { data, error } = await withTimeout<any>((supabase.from('devices') as any).update(device).eq('id', id).select().single())
     if (error) throw error
     return data as Device
   },
   deleteDevice: async (id: string) => {
-    const { error } = await supabase.from('devices').delete().eq('id', id)
+    const { error } = await withTimeout(supabase.from('devices').delete().eq('id', id))
     if (error) throw error
   },
 
@@ -238,12 +248,12 @@ export const api = {
     return data as Alarm[]
   },
   createAlarm: async (alarm: TableInsert<'alarms'>) => {
-    const { data, error } = await supabase.from('alarms').insert(alarm as any).select().single()
+    const { data, error } = await withTimeout(supabase.from('alarms').insert(alarm as any).select().single())
     if (error) throw error
     return data as Alarm
   },
   updateAlarm: async (id: string, alarm: TableUpdate<'alarms'>) => {
-    const { data, error } = await (supabase as any).from('alarms').update(alarm).eq('id', id).select().single()
+    const { data, error } = await withTimeout<any>((supabase.from('alarms') as any).update(alarm).eq('id', id).select().single())
     if (error) throw error
     return data as Alarm
   }

@@ -1,4 +1,4 @@
-import { memo, useRef, useState, useEffect } from 'react'
+import { memo, useRef, useState, useEffect, useMemo } from 'react'
 import { Database } from '../../types/database.types'
 import { ThreeEvent } from '@react-three/fiber'
 import { Html, useCursor, Text, Detailed } from '@react-three/drei'
@@ -45,6 +45,7 @@ const HighDetailCabinet = ({ width, height, depth, uHeight, isSelected, frontDoo
     const doorGroupRef = useRef<THREE.Group>(null)
     const backDoorGroupRef = useRef<THREE.Group>(null)
 
+    const memoizedDevices = useMemo(() => devices, [JSON.stringify(devices)])
     useEffect(() => {
         if (doorGroupRef.current) {
             gsap.to(doorGroupRef.current.rotation, {
@@ -214,7 +215,7 @@ const HighDetailCabinet = ({ width, height, depth, uHeight, isSelected, frontDoo
         </group>
         
         {/* Devices Visualization */}
-        {devices.map(device => {
+        {memoizedDevices.map(device => {
             const unitHeight = 0.04445
             const deviceHeight = (device.u_end - device.u_start + 1) * unitHeight
             const rackBottomY = -height / 2 + 0.15 
@@ -268,6 +269,11 @@ export const CabinetModel = memo(({ data, devices = [], roomWidth, roomLength }:
   const [backDoorOpen, setBackDoorOpen] = useState(false)
   const dispatch = useAppDispatch()
   
+  // Performance Optimization: Memoize devices to prevent unnecessary re-renders of children
+  // Only update if devices array length or content actually changes
+  // We must include all properties that affect rendering position (u_start, u_end)
+  const memoizedDevices = useMemo(() => devices, [JSON.stringify(devices)])
+
   // Optimize selectors to avoid re-renders when other assets are selected
   const isSelected = useAppSelector(state => 
     state.app.selectedAsset?.type === 'cabinet' && state.app.selectedAsset.data.id === data.id
@@ -280,6 +286,10 @@ export const CabinetModel = memo(({ data, devices = [], roomWidth, roomLength }:
   useEffect(() => {
     if (isSelected || isDeviceInside) {
       setFrontDoorOpen(true)
+    } else {
+      // Auto-close doors when not selected (Mutual Exclusion)
+      setFrontDoorOpen(false)
+      setBackDoorOpen(false)
     }
   }, [isSelected, isDeviceInside])
 
@@ -295,6 +305,38 @@ export const CabinetModel = memo(({ data, devices = [], roomWidth, roomLength }:
   const z = data.position_y - roomWidth / 2
 
   const handleClick = (e: ThreeEvent<MouseEvent>) => {
+    console.log('[CabinetModel] Clicked', data.name)
+    // Only check for device hits if one of the doors is open
+    if (frontDoorOpen || backDoorOpen) {
+        // Check if we hit a device behind the door/cabinet structure
+        const sortedHits = e.intersections.sort((a, b) => a.distance - b.distance)
+        
+        for (const hit of sortedHits) {
+            let obj = hit.object
+            let foundDevice = false
+            let deviceData = null
+            
+            // Traverse up to find userData
+            while (obj) {
+                if (obj.userData?.type === 'device') {
+                    foundDevice = true
+                    deviceData = obj.userData.data
+                    break
+                }
+                // Stop if we hit the scene root or loop too far
+                if (obj.parent === null) break
+                obj = obj.parent
+            }
+            
+            if (foundDevice && deviceData) {
+                console.log('[CabinetModel] Delegating Click to Device', deviceData.name)
+                e.stopPropagation()
+                dispatch(setSelectedAsset({ type: 'device', data: deviceData }))
+                return
+            }
+        }
+    }
+
     e.stopPropagation()
     dispatch(setSelectedAsset({ type: 'cabinet', data }))
   }
@@ -312,36 +354,39 @@ export const CabinetModel = memo(({ data, devices = [], roomWidth, roomLength }:
   }
 
   const handleContextMenu = (e: ThreeEvent<MouseEvent>) => {
-    // Check if we hit a device behind the door/cabinet structure
-    const sortedHits = e.intersections.sort((a, b) => a.distance - b.distance)
-    
-    for (const hit of sortedHits) {
-        let obj = hit.object
-        let foundDevice = false
-        let deviceData = null
+    // Only check for device hits if one of the doors is open
+    if (frontDoorOpen || backDoorOpen) {
+        // Check if we hit a device behind the door/cabinet structure
+        const sortedHits = e.intersections.sort((a, b) => a.distance - b.distance)
         
-        // Traverse up to find userData
-        while (obj) {
-            if (obj.userData?.type === 'device') {
-                foundDevice = true
-                deviceData = obj.userData.data
-                break
+        for (const hit of sortedHits) {
+            let obj = hit.object
+            let foundDevice = false
+            let deviceData = null
+            
+            // Traverse up to find userData
+            while (obj) {
+                if (obj.userData?.type === 'device') {
+                    foundDevice = true
+                    deviceData = obj.userData.data
+                    break
+                }
+                if (obj.parent === null) break
+                obj = obj.parent
             }
-            if (obj.parent === null) break
-            obj = obj.parent
-        }
-        
-        if (foundDevice && deviceData) {
-            console.log('[CabinetModel] Delegating Context Menu to Device', deviceData.name)
-            e.stopPropagation()
-            dispatch(setContextMenu({
-                visible: true,
-                x: e.clientX,
-                y: e.clientY,
-                type: 'device',
-                data: deviceData
-            }))
-            return
+            
+            if (foundDevice && deviceData) {
+                console.log('[CabinetModel] Delegating Context Menu to Device', deviceData.name)
+                e.stopPropagation()
+                dispatch(setContextMenu({
+                    visible: true,
+                    x: e.clientX,
+                    y: e.clientY,
+                    type: 'device',
+                    data: deviceData
+                }))
+                return
+            }
         }
     }
 
@@ -377,7 +422,7 @@ export const CabinetModel = memo(({ data, devices = [], roomWidth, roomLength }:
             backDoorOpen={backDoorOpen}
             onToggleFrontDoor={handleToggleFrontDoor}
             onToggleBackDoor={handleToggleBackDoor}
-            devices={devices} 
+            devices={memoizedDevices} 
             theme={TECH_THEME} 
         />
         <LowDetailCabinet 
@@ -409,3 +454,5 @@ export const CabinetModel = memo(({ data, devices = [], roomWidth, roomLength }:
   if (prev.roomLength !== next.roomLength) return false
   return true
 })
+
+CabinetModel.displayName = 'CabinetModel'

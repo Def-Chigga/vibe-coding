@@ -19,6 +19,7 @@ interface AppState {
   isSceneLoading: boolean
   sceneRefreshTrigger: number
   focusTrigger: number
+  cameraResetTrigger: number
   openHistoryTrigger: number
   contextMenu: {
     visible: boolean
@@ -52,6 +53,7 @@ const initialState: AppState = {
   isSceneLoading: false,
   sceneRefreshTrigger: 0,
   focusTrigger: 0,
+  cameraResetTrigger: 0,
   openHistoryTrigger: 0,
   contextMenu: {
     visible: false,
@@ -104,6 +106,9 @@ export const appSlice = createSlice({
     triggerFocus: (state) => {
       state.focusTrigger += 1
     },
+    triggerCameraReset: (state) => {
+      state.cameraResetTrigger += 1
+    },
     triggerOpenHistory: (state) => {
       state.openHistoryTrigger += 1
     },
@@ -136,6 +141,7 @@ export const {
     setIsSceneLoading, 
     triggerSceneRefresh, 
     triggerFocus,
+    triggerCameraReset,
     triggerOpenHistory,
     setContextMenu, 
     closeContextMenu,

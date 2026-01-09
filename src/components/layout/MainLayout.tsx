@@ -3,7 +3,7 @@ import { Scene } from '../three/Scene'
 import { AssetTree } from './AssetTree'
 import { RightPanel } from './RightPanel'
 import { useAppDispatch, useAppSelector } from '../../store/hooks'
-import { setSidebarCollapsed, setSelectedAsset, triggerFocus, triggerOpenHistory } from '../../store/slices/appSlice'
+import { setSidebarCollapsed, setSelectedAsset, triggerFocus, triggerOpenHistory, triggerCameraReset } from '../../store/slices/appSlice'
 import { GlobalModalContainer } from '../modals/GlobalModalContainer'
 import { SceneContextMenu } from '../ui/SceneContextMenu'
 import { useEffect, useState } from 'react'
@@ -43,6 +43,7 @@ export const MainLayout = () => {
         if (selectedAsset) dispatch(triggerFocus())
       } else if (e.key.toLowerCase() === 'r') {
         dispatch(setSelectedAsset(null))
+        dispatch(triggerCameraReset())
       } else if (e.key === 'Escape') {
         dispatch(setSelectedAsset(null))
       } else if (e.key.toLowerCase() === 'h') {

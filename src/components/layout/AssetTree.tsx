@@ -258,12 +258,15 @@ export const AssetTree = () => {
 
         // Default selection logic (only on initial load)
         if (!isRefresh && (stations as any[])?.length > 0 && !currentStationRef.current) {
-            const lastStationId = localStorage.getItem('lastVisitedStationId')
-            const lastRoomId = localStorage.getItem('lastVisitedRoomId')
+            // const lastStationId = localStorage.getItem('lastVisitedStationId')
+            // const lastRoomId = localStorage.getItem('lastVisitedRoomId')
             
             let targetStation = (stations as any[])[0]
             let targetRoom = null
 
+            /* 
+            // Commenting out localStorage restoration to enforce "default loading flow" requirement
+            // Requirement: Always select first station and its first room on initial load
             if (lastStationId) {
                 const foundStation = (stations as any[]).find((s: any) => s.id === lastStationId)
                 if (foundStation) {
@@ -273,12 +276,18 @@ export const AssetTree = () => {
                     }
                 }
             }
+            */
 
             // Fallback if no valid stored room found or no storage
             if (!targetRoom) {
+                // Find the first room of the target station
+                // Assuming rooms array is not guaranteed to be sorted by station_id or anything, 
+                // but we want the "first" room that belongs to this station.
+                // Note: Array.find returns the first match.
                 targetRoom = (rooms as any[]).find((r: any) => r.station_id === targetStation.id)
             }
 
+            dispatch(setIsSceneLoading(true))
             dispatch(setCurrentStation(targetStation))
             setExpandedKeys([`station-${targetStation.id}`])
             
@@ -287,6 +296,11 @@ export const AssetTree = () => {
                 setSelectedKeys([`room-${targetRoom.id}`])
                 dispatch(setSelectedAsset({ type: 'room', data: targetRoom }))
             }
+            
+            // Turn off loading after a delay to ensure UI shows the loading state
+            setTimeout(() => {
+                dispatch(setIsSceneLoading(false))
+            }, 1000)
         }
     } catch (error) {
         console.error('Failed to load asset tree', error)
@@ -722,21 +736,30 @@ export const AssetTree = () => {
             key: 'add',
             label: '新增机房',
             icon: <PlusOutlined />,
-            onClick: () => dispatch(setModalState({ open: true, type: 'room', mode: 'create', data: null, parentId: node.data.id }))
+            onClick: ({ domEvent }) => {
+                domEvent.stopPropagation()
+                dispatch(setModalState({ open: true, type: 'room', mode: 'create', data: null, parentId: node.data.id }))
+            }
         })
     } else if (node.type === 'room') {
         items.push({
             key: 'add',
             label: '新增机柜',
             icon: <PlusOutlined />,
-            onClick: () => dispatch(setModalState({ open: true, type: 'cabinet', mode: 'create', data: null, parentId: node.data.id }))
+            onClick: ({ domEvent }) => {
+                domEvent.stopPropagation()
+                dispatch(setModalState({ open: true, type: 'cabinet', mode: 'create', data: null, parentId: node.data.id }))
+            }
         })
     } else if (node.type === 'cabinet') {
         items.push({
             key: 'add',
             label: '新增设备',
             icon: <PlusOutlined />,
-            onClick: () => dispatch(setModalState({ open: true, type: 'device', mode: 'create', data: null, parentId: node.data.id }))
+            onClick: ({ domEvent }) => {
+                domEvent.stopPropagation()
+                dispatch(setModalState({ open: true, type: 'device', mode: 'create', data: null, parentId: node.data.id }))
+            }
         })
     }
 
@@ -745,7 +768,8 @@ export const AssetTree = () => {
             key: 'edit',
             label: '编辑',
             icon: <EditOutlined />,
-            onClick: () => {
+            onClick: ({ domEvent }) => {
+                domEvent.stopPropagation()
                 dispatch(setModalState({ 
                     open: true, 
                     type: node.type, 
@@ -762,7 +786,10 @@ export const AssetTree = () => {
             label: '删除',
             icon: <DeleteOutlined />,
             danger: true,
-            onClick: () => handleDelete(node.type, node.data.id)
+            onClick: ({ domEvent }) => {
+                domEvent.stopPropagation()
+                handleDelete(node.type, node.data.id)
+            }
         }
     )
 
