@@ -1,0 +1,62 @@
+
+/* Driver.js Custom Theme for Sci-Industrial Style */
+.driver-popover {
+  background: var(--sci-bg-2) !important;
+  color: var(--sci-text) !important;
+  border: 1px solid var(--sci-accent) !important;
+  border-radius: var(--sci-radius) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 22px rgba(0, 168, 255, 0.12) !important;
+  backdrop-filter: blur(var(--sci-panel-blur));
+  -webkit-backdrop-filter: blur(var(--sci-panel-blur));
+}
+
+.driver-popover .driver-popover-title {
+  color: var(--sci-accent) !important;
+  font-family: 'Rajdhani', sans-serif !important;
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  margin-bottom: 8px !important;
+}
+
+.driver-popover .driver-popover-description {
+  color: var(--sci-muted) !important;
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+}
+
+.driver-popover .driver-popover-footer button {
+  background: rgba(0, 168, 255, 0.16) !important;
+  color: var(--sci-text) !important;
+  border: 1px solid var(--sci-border) !important;
+  border-radius: 4px !important;
+  padding: 4px 12px !important;
+  font-size: 12px !important;
+  transition: all 0.2s !important;
+  text-shadow: none !important;
+}
+
+.driver-popover .driver-popover-footer button:hover {
+  background: rgba(0, 168, 255, 0.28) !important;
+  border-color: var(--sci-accent) !important;
+  color: #fff !important;
+  box-shadow: 0 0 8px rgba(0, 168, 255, 0.4) !important;
+}
+
+.driver-popover .driver-popover-footer .driver-popover-btn-disabled {
+  opacity: 0.5 !important;
+  pointer-events: none !important;
+}
+
+.driver-popover .driver-popover-close-btn {
+  color: var(--sci-dim) !important;
+}
+
+.driver-popover .driver-popover-close-btn:hover {
+  color: var(--sci-text) !important;
+}
+
+/* Custom "Skip" button style override if needed */
+.driver-popover-footer .driver-popover-prev-btn {
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    background: transparent !important;
+}
