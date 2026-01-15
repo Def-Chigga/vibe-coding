@@ -1,0 +1,133 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  margin: 0;
+  overflow: hidden; /* Prevent scrolling on body since we have a 3D scene */
+  background-color: #0f172a; /* Slate 900 */
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* Neumorphic Utilities */
+.neumorphic {
+  background: #112240;
+  box-shadow: inset 2px 2px 5px #071121, inset -2px -2px 5px #1b335f;
+}
+
+.neumorphic-flat {
+  background: #112240;
+  box-shadow: 5px 5px 10px #0b1629, -5px -5px 10px #172e57;
+}
+
+/* Animations */
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 5px #64ffda; }
+  50% { box-shadow: 0 0 20px #64ffda, 0 0 10px #64ffda; }
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s infinite;
+}
+
+/* Ant Design Tree Override */
+.ant-tree .ant-tree-node-content-wrapper {
+  display: flex;
+  align-items: center;
+  transition: all 0.3s;
+}
+
+.ant-tree .ant-tree-node-content-wrapper:hover {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+.ant-tree .ant-tree-node-content-wrapper.ant-tree-node-selected {
+  background-color: #1663cf !important;
+  color: #fefefe !important;
+  font-weight: bold;
+  box-shadow: 0 0 10px rgba(22, 119, 255, 0.5);
+}
+
+.ant-tree-title {
+  width: 100%;
+}
+
+/* Modal Customization */
+.tech-modal .ant-modal-container {
+  background-color: #112240 !important;
+  border: 1px solid #334155;
+  color: #e2e8f0;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+.tech-modal .ant-modal-header {
+  background-color: #112240 !important;
+  border-bottom: 1px solid #334155;
+}
+
+.tech-modal .ant-modal-title {
+  color: #e2e8f0 !important;
+}
+
+/* Reduce gap in confirm/info modal */
+.tech-modal .ant-modal-confirm-body .ant-modal-confirm-title {
+  color: #e2e8f0 !important;
+  margin-bottom: 8px !important; /* Reduced from default */
+  font-size: 18px !important;
+}
+
+.tech-modal .ant-modal-confirm-body .ant-modal-confirm-content {
+  color: #94a3b8 !important;
+  margin-top: 0 !important;
+}
+
+.tech-modal .ant-modal-close {
+  color: #94a3b8;
+}
+
+.tech-modal .ant-modal-close:hover {
+  color: #fff;
+}
+
+/* Modal Buttons */
+.tech-modal .ant-btn-default {
+  background-color: transparent;
+  border-color: #475569;
+  color: #cbd5e1;
+}
+
+.tech-modal .ant-btn-default:hover {
+  border-color: #64ffda;
+  color: #64ffda;
+}
+
+.spin-container .ant-spin-container {
+  height: 100%;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.3s ease-out forwards;
+}
